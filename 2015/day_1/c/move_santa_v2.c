@@ -49,9 +49,12 @@ void moveSanta(char instruction, Santa* santa, int index)
             santa->seen_first_floor++;
             santa->first_seen_on = index + 1;
         }
+    } else if (instruction == '\n') {
+        // Do nothing if the instruction is a new line character
+        return;
     } else {
         printf("Error: character not allowed {%c}!\n Instructions are limited to '(' or ')'", instruction);
-        exit(0);
+        exit(1);
     }
 }
 
@@ -102,14 +105,14 @@ int main()
     CU_add_test(suite, "test of moveSanta()", test_moveSanta);
     CU_basic_run_tests();
     CU_cleanup_registry();
-    printf("\n\nHello this Day-1 puzzel!\n");
-    printf("Santa is trying to deliver presents in the apartment building :-)\n");
     // Challange part
-    // The instructions file exist in the parent folder for the other languages to use
-    FILE* fp = fopen("../instructions.txt", "r");
+    printf("\n\nHello this Day-1 puzzel!\n");
+    printf("---[ Not Quite Lisp ]---\n");
+    // The input file exist in the parent folder for the other languages to use
+    FILE* fp = fopen("../input.txt", "r");
     if (fp == NULL) {
         printf("Error: Couldn't open the file!\nMake sure input.txt exist on the day_1 folder.\n\n");
-        return 0;
+        return 1;
     }
     Santa santa = { 0, 0, 0 };
     int instruction, count = 0;
@@ -120,7 +123,7 @@ int main()
     }
     // close the file stream
     fclose(fp);
-    printf("Santa ended at  %d\n", santa.current_floor);
-    printf("Santa entered the basement for the first time at %d\n", santa.first_seen_on);
+    printf("The instructions take Santa to the floor  %d\n", santa.current_floor);
+    printf("The position of the character that causes Santa to first enter the basement  %d\n", santa.first_seen_on);
     return 0;
 }

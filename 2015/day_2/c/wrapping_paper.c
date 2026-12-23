@@ -10,9 +10,6 @@ typedef struct {
     int height;
 } Cuboid;
 
-/*
- * Get max value
- */
 int max(int a, int b)
 {
     return a > b ? a : b;
@@ -20,15 +17,9 @@ int max(int a, int b)
 
 /*
  * Calculate the total needed ribbon
- *
- * Input:
- *  Cuboid* c: the cubiod dimensions
- *
- * Output: the total feet of ribbon
  */
 int calcRibbon(Cuboid* c)
 {
-    // Max dimension on the cuboid
     int max_dim = max(c->length, max(c->width, c->height));
     /*
      * Calculate the total ribbon needed for the present
@@ -37,21 +28,12 @@ int calcRibbon(Cuboid* c)
      * us with two small perimeter 2(p1 + p2)
      */
     int wrap_ribbon = 2 * (c->length + c->width + c->height - max_dim);
-    /*
-     * Calculate the ribbon needed for the bow
-     * using (length * width * height)
-     */
     int bow_ribbon = c->length * c->width * c->height;
     return wrap_ribbon + bow_ribbon;
 }
 
 /*
  * Calculate the surface area of the rectangular prism using `2(length * width + width * height + height * length)`
- *
- * Input:
- *  Cuboi* c: dimensions of the rectangular prism
- *
- * Output: the surface area of the cuboid + area of the smallest side
  */
 int calcSurfaceArea(Cuboid* c)
 {
@@ -72,18 +54,11 @@ int calcSurfaceArea(Cuboid* c)
 
 /*
  * Parse the dimensions of a cubiod from a string in the expected format 'length x width x height'
- *
- * Input:
- *  char line[]: string to be parsed
- *  Cubiod* c: pointer to the cubiod object to be updated
- *
- * Ouput: nothing :)
  */
 void parseDimensions(char line[], Cuboid* c)
 {
     int pos = 1, temp = 0;
     for (int i = 0; line[i] != '\0'; i++) {
-        // if the char is x then skip and assign the parsed number to the appropriate member in the object cuboid
         if (line[i] == 'x') {
             if (pos == 1) {
                 c->length = temp;
@@ -94,7 +69,6 @@ void parseDimensions(char line[], Cuboid* c)
             temp = 0;
             continue;
         }
-        // Check if the character is between 0 and 9
         if (line[i] >= '0' && line[i] <= '9') {
             /*
              * To solve the issue with greater numbers then 9 we will be using a simple trick :-)
@@ -139,7 +113,6 @@ void test_calcRibbon(void)
 
 int main()
 {
-    // Testing part
     CU_initialize_registry();
     CU_pSuite suite = CU_add_suite("WrappingPaperTestSuite", 0, 0);
     CU_add_test(suite, "test of calcSurfaceArea()", test_calcSurfaceArea);
@@ -147,34 +120,26 @@ int main()
     CU_add_test(suite, "test of calcRibbon()", test_calcRibbon);
     CU_basic_run_tests();
     CU_cleanup_registry();
-    // Challange part
     printf("\n\nHello this Day-2 puzzel!\n");
     printf("---[ I Was Told There Would Be No Math ]---\n");
-    // The input file exist in the parent folder for the other languages to use
     FILE* fp = fopen("../input.txt", "r");
     if (fp == NULL) {
         printf("Error: Couldn't open the file!\nMake sure input.txt exist on the day_2 folder.\n\n");
         return 1;
     }
     /*
-     * Here am using only one object as creating many ones is redundant,
-     * also i get to use the same cache line :-) so better performance
+     * The object will be reused instead of creating mulitple instances
      */
     Cuboid c = { 0, 0, 0 };
     int sum_wrapper = 0, sum_ribbon = 0;
     // Refrence: https://linux.die.net/man/3/getline
     char* line = NULL;
     size_t len = 0;
-    // read line by line from the file and sum the calculated surface area + ribbon length of each cubiod
     while (getline(&line, &len, fp) != -1) {
         parseDimensions(line, &c);
         sum_wrapper += calcSurfaceArea(&c);
         sum_ribbon += calcRibbon(&c);
     }
-    /*
-     * - free the allocated buffer for the line
-     * - close the file stream
-     */
     free(line);
     fclose(fp);
     printf("The total square feet of wrapping paper they should order: %d\n", sum_wrapper);
